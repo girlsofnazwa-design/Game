@@ -1,0 +1,492 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lost in Translation</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#10251c;color:#f5e5c3;font-family:monospace;text-align:center}
+.screen{display:none;min-height:100vh;padding:22px 14px 75px;background:linear-gradient(#355a40,#173a2c,#10251c)}
+.screen.active{display:block}
+h1{color:#e7c477;font-size:clamp(27px,6vw,40px);text-shadow:3px 3px #67472e}
+h2{color:#e7c477}
+p{line-height:1.7}
+.panel{max-width:600px;margin:20px auto;padding:20px 14px;background:#31543d;border:4px solid #d0a85f;box-shadow:5px 5px #091910}
+button{display:block;width:90%;max-width:350px;margin:12px auto;padding:14px;background:#e0bd76;color:#193324;border:3px solid #f7e6bb;font-family:monospace;font-size:15px;font-weight:bold;cursor:pointer;box-shadow:3px 3px #765032}
+button:disabled{opacity:.5}
+button:active{transform:translateY(2px)}
+.scene{height:125px;max-width:600px;margin:15px auto;background:linear-gradient(#e3c38c 0 65%,#9d7149 66%);border:3px solid #d0a85f;position:relative;overflow:hidden}
+.sun{position:absolute;right:45px;top:15px;width:35px;height:35px;border-radius:50%;background:#ffe5a1}
+.palm{position:absolute;left:25px;bottom:22px;font-size:42px}
+.camel{position:absolute;right:95px;bottom:18px;font-size:40px}
+.tent{position:absolute;right:15px;bottom:20px;font-size:35px}
+.characters{display:flex;justify-content:center;gap:16px;flex-wrap:wrap}
+.person{width:150px;padding:12px;background:#254b37;border:3px solid #d0a85f;cursor:pointer}
+.person.selected{outline:4px solid #fff0bd;background:#426b4c}
+.pixel{width:112px;height:160px;image-rendering:pixelated}
+.missions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:540px;margin:20px auto}
+.mission{padding:16px 8px;background:#31543d;border:3px solid #d0a85f;min-height:145px;cursor:pointer}
+.mission.done{border-color:#8dc78d;background:#284c36}
+.mission .symbol{font-size:35px}
+.mission h3{color:#f0d18a;font-size:14px}
+.mission p{font-size:11px}
+.small{font-size:12px;color:#e7c477}
+#feedback{min-height:48px}
+footer{position:fixed;bottom:0;left:0;width:100%;padding:13px;background:#10251c;color:#e7c477;border-top:2px solid #cda65e;font-size:12px;letter-spacing:2px;z-index:5}
+.sound{position:fixed;top:10px;right:10px;width:auto;padding:9px 12px;font-size:12px;z-index:10}
+</style>
+</head>
+<body>
+
+<button class="sound" onclick="toggleSound()" id="soundBtn">🔊 SOUND ON</button>
+
+<!-- HOME -->
+<section id="home" class="screen active">
+<div class="scene">
+<div class="sun"></div>
+<div class="palm">🌴</div>
+<div class="camel">🐪</div>
+<div class="tent">🏕️</div>
+</div>
+<h1>LOST IN<br>TRANSLATION</h1>
+<div class="panel">
+<h2>Culture doesn't translate literally.</h2>
+<p>Every word has a story. Every culture has a meaning.</p>
+<p class="small">YOUR MISSION: BECOME THE CULTURE OBSERVER</p>
+<button onclick="show('characters');sfx('click')">START ADVENTURE</button>
+</div>
+<p class="small">WELCOME TO THE SAUDI CULTURAL WORLD</p>
+</section>
+
+<!-- CHARACTERS -->
+<section id="characters" class="screen">
+<h1>CHOOSE YOUR EXPLORER</h1>
+<p>Who will join your adventure?</p>
+<div class="characters">
+<div class="person" onclick="choose(this,'Saadah')">
+<canvas id="saadah" class="pixel" width="28" height="40"></canvas>
+<h2>SAADAH</h2>
+<p class="small">THE EXPLORER</p>
+</div>
+<div class="person" onclick="choose(this,'Maryam')">
+<canvas id="maryam" class="pixel" width="28" height="40"></canvas>
+<h2>MARYAM</h2>
+<p class="small">THE EXPLORER</p>
+</div>
+</div>
+<button onclick="begin()">LET'S GO!</button>
+</section>
+
+<!-- MISSION MAP -->
+<section id="map" class="screen">
+<div class="scene">
+<div class="sun"></div>
+<div class="palm">🌴</div>
+<div class="camel">🐪</div>
+<div class="tent">🏕️</div>
+</div>
+<h1>THE DESERT MAP</h1>
+<p id="welcome"></p>
+<h2>CHOOSE YOUR MISSION</h2>
+<p class="small">Complete all three adventures to win!</p>
+<div class="missions">
+<div class="mission" id="card-0" onclick="openMission(0)">
+<div class="symbol">🗣️</div>
+<h3>LOST EXPRESSIONS</h3>
+<p>Discover hidden meanings</p>
+<p id="status-0">2 CHALLENGES</p>
+</div>
+<div class="mission" id="card-1" onclick="openMission(1)">
+<div class="symbol">☕</div>
+<h3>SAUDI HOSPITALITY</h3>
+<p>Explore our traditions</p>
+<p id="status-1">2 CHALLENGES</p>
+</div>
+<div class="mission" id="card-2" onclick="openMission(2)">
+<div class="symbol">🏜️</div>
+<h3>CULTURE DETECTIVE</h3>
+<p>Understand cultural clues</p>
+<p id="status-2">2 CHALLENGES</p>
+</div>
+<div class="mission" onclick="show('instructions')">
+<div class="symbol">📜</div>
+<h3>HOW TO PLAY</h3>
+<p>Learn the game rules</p>
+</div>
+</div>
+<div class="panel">
+<h2 id="progress">0 / 3 MISSIONS COMPLETE</h2>
+<p id="totalPoints">⭐ 0 POINTS</p>
+</div>
+</section>
+
+<!-- INSTRUCTIONS -->
+<section id="instructions" class="screen">
+<h1>HOW TO PLAY</h1>
+<div class="panel">
+<p>1. Choose a mission from the map.</p>
+<p>2. Read the cultural situation.</p>
+<p>3. Choose the best answer.</p>
+<p>4. Earn points and complete the mission.</p>
+<p>5. Finish all three missions to become a Culture Observer!</p>
+</div>
+<button onclick="show('map')">BACK TO MAP</button>
+</section>
+
+<!-- GAME -->
+<section id="game" class="screen">
+<div class="scene">
+<div class="sun"></div>
+<div class="palm">🌴</div>
+<div class="camel">🐪</div>
+<div class="tent">🏕️</div>
+</div>
+<p id="player"></p>
+<h1 id="missionTitle"></h1>
+<p id="questionCount"></p>
+<div class="panel">
+<h2 id="question"></h2>
+<p id="context"></p>
+<div id="answers"></div>
+<p id="feedback"></p>
+<p id="score"></p>
+</div>
+</section>
+
+<!-- MISSION COMPLETE -->
+<section id="missionEnd" class="screen">
+<div style="font-size:65px">🏆</div>
+<h1>MISSION COMPLETE!</h1>
+<div class="panel">
+<h2 id="missionResult"></h2>
+<p id="missionPoints"></p>
+<p id="missionMessage"></p>
+</div>
+<button onclick="backToMap()">RETURN TO MAP</button>
+</section>
+
+<!-- FINAL WIN -->
+<section id="winner" class="screen">
+<div style="font-size:70px">🏆✨</div>
+<h1>YOU DID IT!</h1>
+<div class="panel">
+<h2>MASTER CULTURE OBSERVER</h2>
+<p>Congratulations!</p>
+<p>You explored the language, discovered traditions and understood the culture behind the words.</p>
+<h2 id="winnerPoints"></h2>
+<p>MADE BY TRANSLATOR SHAHAD</p>
+</div>
+<button onclick="restart()">PLAY AGAIN</button>
+</section>
+
+<footer>MADE BY TRANSLATOR SHAHAD</footer>
+
+<script>
+
+// SOUND SYSTEM
+let soundOn=true;
+let audioContext;
+
+function tone(freq,duration,type='sine',volume=.07,delay=0){
+ if(!soundOn)return;
+ try{
+  audioContext=audioContext||new (window.AudioContext||window.webkitAudioContext)();
+  if(audioContext.state==='suspended')audioContext.resume();
+  const osc=audioContext.createOscillator();
+  const gain=audioContext.createGain();
+  osc.type=type;
+  osc.frequency.value=freq;
+  gain.gain.setValueAtTime(volume,audioContext.currentTime+delay);
+  gain.gain.exponentialRampToValueAtTime(.001,audioContext.currentTime+delay+duration);
+  osc.connect(gain);
+  gain.connect(audioContext.destination);
+  osc.start(audioContext.currentTime+delay);
+  osc.stop(audioContext.currentTime+delay+duration);
+ }catch(e){}
+}
+
+function sfx(type){
+ if(type==='click')tone(450,.08,'square',.035);
+ if(type==='correct'){
+  tone(520,.15,'sine',.08,0);
+  tone(660,.2,'sine',.08,.14);
+  tone(820,.25,'sine',.08,.3);
+ }
+ if(type==='wrong'){
+  tone(240,.2,'triangle',.07);
+  tone(180,.25,'triangle',.05,.17);
+ }
+ if(type==='win'){
+  [523,659,784,1047].forEach((f,i)=>tone(f,.4,'sine',.09,i*.17));
+ }
+}
+
+function toggleSound(){
+ soundOn=!soundOn;
+ document.getElementById('soundBtn').textContent=
+ soundOn?'🔊 SOUND ON':'🔇 SOUND OFF';
+ if(soundOn)sfx('click');
+}
+
+// PIXEL CHARACTERS
+function drawGirl(id,variant){
+ const c=document.getElementById(id);
+ const x=c.getContext('2d');
+ function p(color,a,b,w,h){
+  x.fillStyle=color;x.fillRect(a,b,w,h);
+ }
+ x.clearRect(0,0,28,40);
+
+ // Black head covering
+ p('#252b26',7,2,14,5);
+ p('#252b26',5,6,18,11);
+ p('#343b35',7,5,14,2);
+
+ // Visible eye slit
+ p('#c6a181',9,10,10,3);
+ p('#151a16',10,11,2,1);
+ p('#151a16',17,11,2,1);
+
+ // Black niqab
+ p('#171d19',7,13,14,7);
+ p('#353d36',10,14,8,2);
+
+ // Abaya
+ p('#292f2a',6,19,16,5);
+ p('#353d36',5,22,18,11);
+ p('#202722',7,24,14,10);
+
+ // Sleeves
+ p('#292f2a',3,22,4,10);
+ p('#292f2a',21,22,4,10);
+
+ if(variant===1){
+  p('#687065',13,23,2,10);
+  p('#c69c53',13,25,1,2);
+ }else{
+  p('#687065',8,27,2,5);
+  p('#c69c53',17,25,2,2);
+ }
+
+ // Legs and trainers
+ p('#202722',7,33,5,5);
+ p('#202722',16,33,5,5);
+ p('#e0c58c',6,37,6,2);
+ p('#e0c58c',16,37,6,2);
+}
+drawGirl('saadah',1);
+drawGirl('maryam',2);
+
+// NAVIGATION
+function show(id){
+ document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+}
+
+// CHARACTERS
+let character='';
+function choose(el,name){
+ document.querySelectorAll('.person').forEach(p=>p.classList.remove('selected'));
+ el.classList.add('selected');
+ character=name;
+ sfx('click');
+}
+function begin(){
+ if(!character){alert('Choose Saadah or Maryam first!');return;}
+ sfx('correct');
+ document.getElementById('welcome').textContent='WELCOME, '+character.toUpperCase()+'!';
+ updateMap();
+ show('map');
+}
+
+// MISSION DATA
+const missions=[
+ {
+  title:'LOST EXPRESSIONS',
+  questions:[
+   {
+    q:"What does 'على عيني وراسي' really mean?",
+    c:'A Saudi expression used to show respect and willingness to help.',
+    a:['On my eye and my head','You are very welcome','I cannot see you'],
+    correct:1,
+    why:'It expresses respect and appreciation, not a literal body position.'
+   },
+   {
+    q:"What does 'من عيوني' mean in a conversation?",
+    c:'Someone says it when agreeing to help you.',
+    a:['I can see you','Of course, I would be happy to help','Look into my eyes'],
+    correct:1,
+    why:'It is a warm expression showing willingness and kindness.'
+   }
+  ]
+ },
+ {
+  title:'SAUDI HOSPITALITY',
+  questions:[
+   {
+    q:'A guest arrives at a Saudi home. What is Arabic coffee often a symbol of?',
+    c:'Think about the traditions of welcoming guests.',
+    a:['Hospitality and generosity','A business meeting','A morning routine only'],
+    correct:0,
+    why:'Arabic coffee is an important symbol of Saudi hospitality.'
+   },
+   {
+    q:'Why might a host insist that a guest eats more?',
+    c:'Think about the meaning behind offering food.',
+    a:['To finish the food','To show generosity and care','To test the guest'],
+    correct:1,
+    why:'Offering food reflects generosity and welcoming guests.'
+   }
+  ]
+ },
+ {
+  title:'CULTURE DETECTIVE',
+  questions:[
+   {
+    q:"Someone translates 'يعطيك العافية' word for word. What might be lost?",
+    c:'Think about meaning versus literal translation.',
+    a:['The number of words','The cultural intention of appreciation','The grammar only'],
+    correct:1,
+    why:'The expression communicates appreciation and goodwill beyond its literal words.'
+   },
+   {
+    q:'What should a cultural translator do with an expression that has no direct equivalent?',
+    c:'Imagine translating a Saudi expression for someone unfamiliar with Saudi culture.',
+    a:['Translate every word literally','Ignore the expression','Explain or adapt the cultural meaning'],
+    correct:2,
+    why:'A cultural translator preserves the intended meaning, not just the words.'
+   }
+  ]
+ }
+];
+
+// GAME STATE
+let points=0;
+let missionIndex=0;
+let questionIndex=0;
+let missionPoints=0;
+let completed=[false,false,false];
+
+function updateMap(){
+ completed.forEach((done,i)=>{
+  document.getElementById('card-'+i).classList.toggle('done',done);
+  document.getElementById('status-'+i).textContent=
+   done?'✓ COMPLETED':'2 CHALLENGES';
+ });
+ document.getElementById('progress').textContent=
+  completed.filter(Boolean).length+' / 3 MISSIONS COMPLETE';
+ document.getElementById('totalPoints').textContent='⭐ '+points+' POINTS';
+}
+
+function openMission(i){
+ if(completed[i]){
+  alert('You already completed this mission! Choose another one.');
+  return;
+ }
+ missionIndex=i;
+ questionIndex=0;
+ missionPoints=0;
+ sfx('click');
+ show('game');
+ loadQuestion();
+}
+
+function loadQuestion(){
+ const mission=missions[missionIndex];
+ const q=mission.questions[questionIndex];
+
+ document.getElementById('player').textContent=
+  'EXPLORER: '+character.toUpperCase();
+ document.getElementById('missionTitle').textContent=mission.title;
+ document.getElementById('questionCount').textContent=
+  'CHALLENGE '+(questionIndex+1)+' / '+mission.questions.length;
+ document.getElementById('question').textContent=q.q;
+ document.getElementById('context').textContent=q.c;
+ document.getElementById('feedback').textContent='';
+ document.getElementById('score').textContent=
+  '⭐ MISSION POINTS: '+missionPoints;
+
+ const area=document.getElementById('answers');
+ area.innerHTML='';
+
+ q.a.forEach((answer,index)=>{
+  const btn=document.createElement('button');
+  btn.textContent=answer;
+  btn.onclick=()=>answerQuestion(index);
+  area.appendChild(btn);
+ });
+}
+
+function answerQuestion(index){
+ const q=missions[missionIndex].questions[questionIndex];
+ document.querySelectorAll('#answers button').forEach(b=>b.disabled=true);
+
+ if(index===q.correct){
+  points+=10;
+  missionPoints+=10;
+  document.getElementById('feedback').textContent='✨ CORRECT! '+q.why;
+  sfx('correct');
+ }else{
+  document.getElementById('feedback').textContent='NOT QUITE! '+q.why;
+  sfx('wrong');
+ }
+
+ document.getElementById('score').textContent=
+  '⭐ MISSION POINTS: '+missionPoints;
+
+ const next=document.createElement('button');
+ next.textContent=questionIndex===1?'FINISH MISSION':'NEXT CHALLENGE';
+ next.onclick=()=>{
+  questionIndex++;
+  if(questionIndex<missions[missionIndex].questions.length){
+   loadQuestion();
+  }else{
+   finishMission();
+  }
+ };
+ document.getElementById('answers').appendChild(next);
+}
+
+function finishMission(){
+ completed[missionIndex]=true;
+ updateMap();
+
+ document.getElementById('missionResult').textContent=
+  missions[missionIndex].title+' COMPLETED!';
+ document.getElementById('missionPoints').textContent=
+  'YOU EARNED '+missionPoints+' POINTS!';
+ document.getElementById('missionMessage').textContent=
+  missionPoints===20?'PERFECT SCORE! AMAZING WORK!':'WELL DONE, CULTURE EXPLORER!';
+
+ show('missionEnd');
+ sfx('win');
+}
+
+function backToMap(){
+ if(completed.every(Boolean)){
+  document.getElementById('winnerPoints').textContent=
+   'TOTAL SCORE: '+points+' / 60';
+  show('winner');
+  sfx('win');
+ }else{
+  show('map');
+  updateMap();
+  sfx('click');
+ }
+}
+
+function restart(){
+ points=0;
+ missionIndex=0;
+ questionIndex=0;
+ missionPoints=0;
+ completed=[false,false,false];
+ updateMap();
+ show('home');
+ sfx('click');
+}
+</script>
+</body>
+</html>
